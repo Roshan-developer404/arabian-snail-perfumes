@@ -12,7 +12,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_B4RC12Rq6Th6ssjrCj6FAQ_FYdsvfhA";
 const MAX_QUANTITY = 99;
 const PUBLIC_ASSET_BASE = "https://raw.githubusercontent.com/Roshan-developer404/arabian-snail-perfumes/main/";
 
-const COMMON = { price: 499, volume: "30ML", category: "Unisex", collection: "Golden Series" };
+const COMMON = { price: 499, volume: "30ML", category: "Unisex" };
 const PRODUCTS = [
   { name: "JUM",         image: "images/perfume-1.png" },
   { name: "SAF",         image: "images/perfume-2.png" },
@@ -92,9 +92,9 @@ $("cartItems").addEventListener("click", (e) => {
 const productGrid = $("productGrid");
 productGrid.innerHTML = PRODUCTS.map((p, i) => `
   <article class="card">
-    <button class="card-image" type="button" data-view="${i}" aria-label="View details of ${p.name}">
+    <figure class="card-image">
       <img src="${p.image}" alt="${p.name} perfume, ${COMMON.volume}" loading="lazy">
-    </button>
+    </figure>
     <div class="card-body">
       <h3>${p.name}</h3>
       <p class="price">${formatPrice(COMMON.price)}</p>
@@ -103,55 +103,6 @@ productGrid.innerHTML = PRODUCTS.map((p, i) => `
       <a class="btn btn-outline whatsapp-order" data-order-whatsapp="${i}" href="${waLink(singleItemMessage(i))}" target="_blank" rel="noopener">Order on WhatsApp</a>
     </div>
   </article>`).join("");
-
-// Product details (used in the section and in the popup)
-function showDetail(container, index) {
-  const product = PRODUCTS[index];
-  let quantity = 1;
-  container.innerHTML = `
-    <figure class="detail-image"><img src="${product.image}" alt="${product.name} perfume bottle"></figure>
-    <div class="detail-info">
-      <h3>${product.name}</h3>
-      <p class="price">${formatPrice(COMMON.price)}</p>
-      <dl class="specs">
-        <div><dt>Volume</dt><dd>${COMMON.volume}</dd></div>
-        <div><dt>Category</dt><dd>${COMMON.category}</dd></div>
-        <div><dt>Collection</dt><dd>${COMMON.collection}</dd></div>
-      </dl>
-      <div class="row"><span>Quantity</span>
-        <div class="quantity">
-          <button type="button" class="minus" aria-label="Decrease quantity">&minus;</button>
-          <output>1</output>
-          <button type="button" class="plus" aria-label="Increase quantity">+</button>
-        </div>
-      </div>
-      <div class="row total-row"><span>Total</span><strong class="total"></strong></div>
-      <button class="btn btn-gold add" type="button">Add to Cart</button>
-    </div>`;
-  const minus = container.querySelector(".minus"), plus = container.querySelector(".plus");
-  function update() {
-    container.querySelector("output").textContent = quantity;
-    container.querySelector(".total").textContent = formatPrice(COMMON.price * quantity);
-    minus.disabled = quantity === 1;
-    plus.disabled = quantity === MAX_QUANTITY;
-  }
-  minus.onclick = () => { if (quantity > 1) { quantity--; update(); } };
-  plus.onclick = () => { if (quantity < MAX_QUANTITY) { quantity++; update(); } };
-  container.querySelector(".add").onclick = () => { $("modal").close(); addToCart(index, quantity); };
-  update();
-}
-
-const picker = $("picker");
-picker.innerHTML = PRODUCTS.map((p, i) => `<button type="button" data-pick="${i}">${p.name}</button>`).join("");
-function pickProduct(i) {
-  picker.querySelectorAll("button").forEach((b, n) => b.setAttribute("aria-pressed", n === i));
-  showDetail($("featuredDetail"), i);
-}
-picker.addEventListener("click", (e) => {
-  const b = e.target.closest("[data-pick]");
-  if (b) pickProduct(Number(b.dataset.pick));
-});
-pickProduct(0);
 
 productGrid.addEventListener("click", (e) => {
   const whatsappOrder = e.target.closest("[data-order-whatsapp]");
@@ -162,12 +113,6 @@ productGrid.addEventListener("click", (e) => {
   }
   const add = e.target.closest("[data-add]");
   if (add) return addToCart(add.dataset.add, 1);
-  const view = e.target.closest("[data-view]");
-  if (view) {
-    showDetail($("modalDetail"), Number(view.dataset.view));
-    $("modal").showModal();
-    $("modal").scrollTop = 0;
-  }
 });
 
 // Close buttons and clicking outside any popup

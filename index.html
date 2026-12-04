@@ -21,11 +21,9 @@
     <a href="#home" class="logo">Arabian Snail<small>Perfumes</small></a>
     <ul class="nav-links">
       <li><a href="#home">Home</a></li>
-      <li><a href="#collection">Collection</a></li>
-      <li><a href="#details">Details</a></li>
+      <li><a href="#collection">Collections</a></li>
       <li><a href="#about">About</a></li>
       <li><a href="#how">How to Order</a></li>
-      <li><a href="#contact">Contact</a></li>
     </ul>
     <div class="nav-actions">
       <button class="icon-btn" id="authBtn" type="button">Login</button>
@@ -45,7 +43,6 @@
         <p>Experience the Art of Luxury. Explore six exclusive fragrances designed to express your individuality.</p>
         <div class="button-row">
           <a href="#collection" class="btn btn-gold">Shop Now</a>
-          <a href="#details" class="btn btn-outline">View Details</a>
         </div>
       </div>
       <div class="hero-arches">
@@ -64,17 +61,6 @@
       </div>
       <div class="product-grid" id="productGrid"></div>
       <noscript><p class="center">Please turn on JavaScript to see our perfumes.</p></noscript>
-    </div>
-  </section>
-
-  <section class="section section-alt" id="details">
-    <div class="container">
-      <div class="section-head">
-        <h2>Product Details</h2>
-        <p>Choose a perfume, set the quantity and add it to your cart.</p>
-      </div>
-      <div class="picker" id="picker" role="group" aria-label="Choose a perfume"></div>
-      <div class="detail" id="featuredDetail"></div>
     </div>
   </section>
 
@@ -121,12 +107,13 @@
     <div class="container">
       <div class="section-head">
         <h2>How to Order</h2>
-        <p>Send your cart on WhatsApp without logging in, or log in to continue to online payment.</p>
+        <p>Choose a WhatsApp order with no login, or sign in to use the online payment option.</p>
       </div>
       <ol class="steps">
-        <li><h3>Explore</h3><p>Explore six signature perfumes.</p></li>
-        <li><h3>Add to Cart</h3><p>Pick your favourites and quantity.</p></li>
-        <li><h3>Pay &amp; Order</h3><p>Pay with Razorpay and share your order on WhatsApp.</p></li>
+        <li><h3>Choose perfumes</h3><p>For one item, tap <strong>Order on WhatsApp</strong> on its card. For several, add each to your cart, open the cart, and tap <strong>Send Order on WhatsApp</strong>.</p></li>
+        <li><h3>Enter your address</h3><p>Before WhatsApp opens, enter your full delivery address in the prompt and tap <strong>Continue to WhatsApp</strong>.</p></li>
+        <li><h3>Review and send</h3><p>WhatsApp opens with your items, quantities, total, image links and address. Review the message, then tap Send. No login is needed.</p></li>
+        <li><h3>Online payment</h3><p>Alternatively, sign in and choose <strong>Pay with Razorpay</strong> from your cart. The cart total is not sent automatically, so make sure the payment amount matches your cart total.</p></li>
       </ol>
     </div>
   </section>
@@ -155,8 +142,7 @@
     <nav aria-label="Footer navigation">
       <h3>Quick Links</h3>
       <a href="#home">Home</a>
-      <a href="#collection">Collection</a>
-      <a href="#details">Product Details</a>
+      <a href="#collection">Collections</a>
       <a href="#about">About</a>
       <a href="#how">How to Order</a>
     </nav>
@@ -176,11 +162,6 @@
   <button type="button" id="cartBtn2"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h10.2L20 7H6"/></svg>Cart<span class="badge cart-count">0</span></button>
   <button type="button" id="authBtn2"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span id="authLabel2">Login</span></button>
 </nav>
-
-<dialog class="modal" id="modal" aria-label="Product details">
-  <button class="modal-close" data-close type="button" aria-label="Close">&times;</button>
-  <div class="detail" id="modalDetail"></div>
-</dialog>
 
 <dialog class="modal drawer" id="cartDialog" aria-label="Your cart">
   <button class="modal-close" data-close type="button" aria-label="Close">&times;</button>
