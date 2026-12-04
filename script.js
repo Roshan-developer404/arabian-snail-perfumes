@@ -99,7 +99,10 @@ productGrid.innerHTML = PRODUCTS.map((p, i) => `
       <h3>${p.name}</h3>
       <p class="price">${formatPrice(COMMON.price)}</p>
       <p class="meta"><span>${COMMON.volume}</span><span>${COMMON.category}</span></p>
-      <button class="btn btn-gold" type="button" data-add="${i}">Add to Cart</button>
+      <button class="btn btn-gold card-add" type="button" data-add="${i}" aria-label="Add ${p.name} to cart">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7H6M9 20h.01M17 20h.01"/></svg>
+        <span>Add</span>
+      </button>
       <a class="btn btn-outline whatsapp-order" data-order-whatsapp="${i}" href="${waLink(singleItemMessage(i))}" target="_blank" rel="noopener">Order on WhatsApp</a>
     </div>
   </article>`).join("");

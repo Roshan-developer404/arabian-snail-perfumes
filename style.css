@@ -80,6 +80,9 @@ h2 { font-size: clamp(1.6rem, 4vw, 2.8rem); text-transform: uppercase; letter-sp
 .price { font-size: 1.4rem; font-weight: 500; color: var(--gold-dark); }
 .meta { display: flex; justify-content: center; gap: 8px; }
 .meta span { padding: 0 12px; border: 1px solid var(--line); border-radius: 20px; font-size: 0.82rem; color: var(--muted); }
+.card-add { width: 100%; min-height: 42px; gap: 8px; padding: 7px 16px; border-radius: 999px; box-shadow: 0 4px 12px rgba(125, 92, 34, 0.18); }
+.card-add:hover { box-shadow: 0 7px 18px rgba(125, 92, 34, 0.28); }
+.card-add svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .whatsapp-order { border-color: #8ebca0; color: #176b3a; }
 .whatsapp-order:hover { border-color: #25d366; background: #25d366; color: #fff; }
 
