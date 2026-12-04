@@ -94,11 +94,15 @@ productGrid.innerHTML = PRODUCTS.map((p, i) => `
   <article class="card">
     <figure class="card-image">
       <img src="${p.image}" alt="${p.name} perfume, ${COMMON.volume}" loading="lazy">
+      <figcaption class="card-series">Golden Series</figcaption>
     </figure>
     <div class="card-body">
-      <h3>${p.name}</h3>
-      <p class="price">${formatPrice(COMMON.price)}</p>
-      <p class="meta"><span>${COMMON.volume}</span><span>${COMMON.category}</span></p>
+      <div class="card-heading">
+        <h3>${p.name}</h3>
+        <span class="card-index">${String(i + 1).padStart(2, "0")}</span>
+      </div>
+      <p class="card-meta">${COMMON.category} <span></span> ${COMMON.volume}</p>
+      <p class="price">${formatPrice(COMMON.price)} <small> / bottle</small></p>
       <button class="btn btn-gold card-add" type="button" data-add="${i}" aria-label="Add ${p.name} to cart">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7H6M9 20h.01M17 20h.01"/></svg>
         <span>Add</span>
@@ -308,10 +312,40 @@ $("waCartBtn").addEventListener("click", (e) => {
 });
 
 /* ---------- 5. PAGE BEHAVIOUR ---------- */
-const header = $("header"), toTop = $("toTop");
-function onScroll() { toTop.classList.toggle("show", window.scrollY > 500); }
+const toTop = $("toTop"), scrollProgress = $("scrollProgress");
+function onScroll() {
+  toTop.classList.toggle("show", window.scrollY > 500);
+  const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+  scrollProgress.style.transform = `scaleX(${scrollable > 0 ? window.scrollY / scrollable : 0})`;
+}
 window.addEventListener("scroll", onScroll);
 toTop.addEventListener("click", () => window.scrollTo({ top: 0 }));
 $("year").textContent = new Date().getFullYear();
 saveCart();
 onScroll();
+
+if ("IntersectionObserver" in window) {
+  const revealObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("is-visible");
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: 0.14 });
+  document.querySelectorAll(".section-head, .card, .feature, .about-image, .about-copy, .steps li, .contact .container > *").forEach((element) => {
+    element.classList.add("reveal");
+    revealObserver.observe(element);
+  });
+
+  const sectionLinks = Array.from(document.querySelectorAll(".nav-links a"));
+  const activeSectionObserver = new IntersectionObserver((entries) => {
+    const activeEntry = entries.filter((entry) => entry.isIntersecting)
+      .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+    if (!activeEntry) return;
+    sectionLinks.forEach((link) => {
+      if (link.getAttribute("href") === `#${activeEntry.target.id}`) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    });
+  }, { rootMargin: "-25% 0px -65% 0px" });
+  ["home", "collection", "about", "how", "contact"].forEach((id) => activeSectionObserver.observe($(id)));
+}
