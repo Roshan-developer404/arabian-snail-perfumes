@@ -1,98 +1,108 @@
 /* =========================================================
    ARABIAN SNAIL PERFUMES - script.js
-   1. Settings and product data
-   2. WhatsApp links
-   3. Product cards
-   4. Product details (used by the section AND the popup)
-   5. Navigation menu and back-to-top button
+   1. Settings   2. Products & cart   3. Login (Supabase)
+   4. Checkout (Razorpay + WhatsApp)   5. Page behaviour
    ========================================================= */
 
-/* ---------- 1. SETTINGS AND PRODUCT DATA ---------- */
-
-// Country code + number, with no "+" and no spaces
+/* ---------- 1. SETTINGS (edit these) ---------- */
 const WHATSAPP_NUMBER = "918019935683";
+const RAZORPAY_LINK = "https://razorpay.me/@izaan6118";
+const SUPABASE_URL = "https://hcsbnhixaxowexxpzolh.supabase.co";        // e.g. https://abcd1234.supabase.co
+const SUPABASE_ANON_KEY = "sb_publishable_B4RC12Rq6Th6ssjrCj6FAQ_FYdsvfhA";
 const MAX_QUANTITY = 99;
 
-// Details that are the same for every perfume
 const COMMON = { price: 499, volume: "30ML", category: "Unisex", collection: "Golden Series" };
-
-// To change an image, edit its path here.
-// File names are case-sensitive on most web hosts.
 const PRODUCTS = [
-  { name: "SILENT VIBE", image: "images/perfume-1.png" },
-  { name: "MT. FUJI",    image: "images/perfume-2.png" },
-  { name: "JUM",         image: "images/perfume-3.png" },
-  { name: "SAF",         image: "images/perfume-4.png" },
-  { name: "SILK VALLEY", image: "images/perfume-5.png" },
-  { name: "ONE HORSE",   image: "images/perfume-6.png" }
+  { name: "JUM",         image: "images/perfume-1.png" },
+  { name: "SAF",         image: "images/perfume-2.png" },
+  { name: "ONE HORSE",   image: "images/perfume-3.png" },
+  { name: "MT. FUJI",    image: "images/perfume-4.png" },
+  { name: "SILENT VIBE", image: "images/perfume-5.png" },
+  { name: "SILK VALLEY", image: "images/perfume-6.png" }
 ];
 
-// Shows 998 as ₹998 (and 49401 as ₹49,401)
-function formatPrice(amount) {
-  return "₹" + amount.toLocaleString("en-IN");
-}
+const $ = (id) => document.getElementById(id);
+const formatPrice = (n) => "₹" + n.toLocaleString("en-IN");
+const waLink = (msg) => "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(msg);
 
-/* ---------- 2. WHATSAPP LINKS ---------- */
-
-// encodeURIComponent makes spaces, new lines and ₹ safe inside a URL
-function whatsappLink(message) {
-  return "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(message);
-}
-
-function orderLink(product, quantity) {
-  const message = `Hello Arabian Snail Perfumes!
-
-I want to order:
-
-Perfume: ${product.name}
-Price: ${formatPrice(COMMON.price)}
-Volume: ${COMMON.volume}
-Category: ${COMMON.category}
-Quantity: ${quantity}
-Total: ${formatPrice(COMMON.price * quantity)}
-
-Please share the delivery details.
-
-Thank you!`;
-
-  return whatsappLink(message);
-}
-
-// General "contact us" buttons
-document.querySelectorAll(".js-contact").forEach(function (link) {
-  link.href = whatsappLink("Hello Arabian Snail Perfumes! I have a question about your perfumes.");
+document.querySelectorAll(".js-contact").forEach((a) => {
+  a.href = waLink("Hello Arabian Snail Perfumes! I have a question about your perfumes.");
 });
 
-/* ---------- 3. PRODUCT CARDS ---------- */
+/* ---------- 2. PRODUCTS AND CART ---------- */
+// cart = { "0": 2, "3": 1 }  (product number : quantity). Saved in the browser.
+let cart = {};
+try { cart = JSON.parse(localStorage.getItem("asp-cart")) || {}; } catch (e) { cart = {}; }
 
-const productGrid = document.getElementById("productGrid");
+function saveCart() {
+  try { localStorage.setItem("asp-cart", JSON.stringify(cart)); } catch (e) {}
+  const count = Object.values(cart).reduce((a, b) => a + b, 0);
+  document.querySelectorAll(".cart-count").forEach((b) => { b.textContent = count; b.hidden = count === 0; });
+  renderCart();
+}
 
-productGrid.innerHTML = PRODUCTS.map(function (product, index) {
-  return `
-    <article class="card">
-      <button class="card-image" type="button" data-view="${index}" aria-label="View details of ${product.name}">
-        <img src="${product.image}" alt="${product.name} perfume, ${COMMON.volume}" loading="lazy">
-      </button>
-      <div class="card-body">
-        <h3>${product.name}</h3>
-        <p class="price">${formatPrice(COMMON.price)}</p>
-        <p class="meta"><span>${COMMON.volume}</span><span>${COMMON.category}</span></p>
-        <button class="btn btn-outline" type="button" data-view="${index}">View Details</button>
-        <a class="btn btn-gold" href="${orderLink(product, 1)}" target="_blank" rel="noopener">Order on WhatsApp</a>
+function addToCart(index, qty) {
+  cart[index] = Math.min(MAX_QUANTITY, (cart[index] || 0) + qty);
+  saveCart();
+  $("cartDialog").showModal();
+}
+
+const cartTotal = () => Object.values(cart).reduce((a, b) => a + b, 0) * COMMON.price;
+
+function cartMessage() {
+  const lines = Object.keys(cart).map((i) => `${PRODUCTS[i].name} x ${cart[i]} = ${formatPrice(cart[i] * COMMON.price)}`);
+  return `Hello Arabian Snail Perfumes!\n\nMy order (30ML, ${formatPrice(COMMON.price)} each):\n${lines.join("\n")}\n\nTotal: ${formatPrice(cartTotal())}\n${currentUser ? "Account: " + currentUser.email + ((currentUser.user_metadata || {}).phone ? "\nPhone: " + currentUser.user_metadata.phone : "") + "\n" : ""}\nI am paying via Razorpay. Please confirm delivery details.\n\nThank you!`;
+}
+
+function renderCart() {
+  const keys = Object.keys(cart);
+  $("cartItems").innerHTML = keys.length ? keys.map((i) => `
+    <div class="cart-item">
+      <img src="${PRODUCTS[i].image}" alt="${PRODUCTS[i].name}">
+      <div><strong>${PRODUCTS[i].name}</strong><br>${formatPrice(COMMON.price)}<br>
+        <button class="remove" type="button" data-remove="${i}">Remove</button></div>
+      <div class="quantity">
+        <button type="button" data-dec="${i}" aria-label="Decrease">&minus;</button>
+        <output>${cart[i]}</output>
+        <button type="button" data-inc="${i}" aria-label="Increase">+</button>
       </div>
-    </article>`;
-}).join("");
+    </div>`).join("") : '<p class="empty">Your cart is empty.</p>';
+  $("cartTotal").textContent = formatPrice(cartTotal());
+  $("waCartBtn").href = keys.length ? waLink(cartMessage()) : "#";
+}
 
-/* ---------- 4. PRODUCT DETAILS ---------- */
+$("cartItems").addEventListener("click", (e) => {
+  const t = e.target.closest("button");
+  if (!t) return;
+  const d = t.dataset;
+  if (d.inc !== undefined) cart[d.inc] = Math.min(MAX_QUANTITY, cart[d.inc] + 1);
+  if (d.dec !== undefined && cart[d.dec] > 1) cart[d.dec]--;
+  if (d.remove !== undefined) delete cart[d.remove];
+  saveCart();
+});
 
-// Fills a box with one product's details and makes its + and - buttons work
-function showDetail(container, product) {
+// Product cards
+const productGrid = $("productGrid");
+productGrid.innerHTML = PRODUCTS.map((p, i) => `
+  <article class="card">
+    <button class="card-image" type="button" data-view="${i}" aria-label="View details of ${p.name}">
+      <img src="${p.image}" alt="${p.name} perfume, ${COMMON.volume}" loading="lazy">
+    </button>
+    <div class="card-body">
+      <h3>${p.name}</h3>
+      <p class="price">${formatPrice(COMMON.price)}</p>
+      <p class="meta"><span>${COMMON.volume}</span><span>${COMMON.category}</span></p>
+      <button class="btn btn-gold" type="button" data-add="${i}">Add to Cart</button>
+      <button class="btn btn-outline" type="button" data-view="${i}">View Details</button>
+    </div>
+  </article>`).join("");
+
+// Product details (used in the section and in the popup)
+function showDetail(container, index) {
+  const product = PRODUCTS[index];
   let quantity = 1;
-
   container.innerHTML = `
-    <figure class="detail-image">
-      <img src="${product.image}" alt="${product.name} perfume bottle">
-    </figure>
+    <figure class="detail-image"><img src="${product.image}" alt="${product.name} perfume bottle"></figure>
     <div class="detail-info">
       <h3>${product.name}</h3>
       <p class="price">${formatPrice(COMMON.price)}</p>
@@ -101,129 +111,152 @@ function showDetail(container, product) {
         <div><dt>Category</dt><dd>${COMMON.category}</dd></div>
         <div><dt>Collection</dt><dd>${COMMON.collection}</dd></div>
       </dl>
-      <div class="row">
-        <span>Quantity</span>
+      <div class="row"><span>Quantity</span>
         <div class="quantity">
           <button type="button" class="minus" aria-label="Decrease quantity">&minus;</button>
-          <output aria-live="polite">1</output>
+          <output>1</output>
           <button type="button" class="plus" aria-label="Increase quantity">+</button>
         </div>
       </div>
-      <div class="row total-row">
-        <span>Total</span>
-        <strong class="total" aria-live="polite"></strong>
-      </div>
-      <a class="btn btn-gold order" target="_blank" rel="noopener">Order on WhatsApp</a>
-      <p class="note">WhatsApp opens with your message ready. Review it and press send to place your order.</p>
+      <div class="row total-row"><span>Total</span><strong class="total"></strong></div>
+      <button class="btn btn-gold add" type="button">Add to Cart</button>
     </div>`;
-
-  const minus = container.querySelector(".minus");
-  const plus = container.querySelector(".plus");
-
-  // Refreshes the number, total price and WhatsApp link together
+  const minus = container.querySelector(".minus"), plus = container.querySelector(".plus");
   function update() {
     container.querySelector("output").textContent = quantity;
     container.querySelector(".total").textContent = formatPrice(COMMON.price * quantity);
-    container.querySelector(".order").href = orderLink(product, quantity);
     minus.disabled = quantity === 1;
     plus.disabled = quantity === MAX_QUANTITY;
   }
-
-  minus.addEventListener("click", function () {
-    if (quantity > 1) { quantity--; update(); }
-  });
-
-  plus.addEventListener("click", function () {
-    if (quantity < MAX_QUANTITY) { quantity++; update(); }
-  });
-
+  minus.onclick = () => { if (quantity > 1) { quantity--; update(); } };
+  plus.onclick = () => { if (quantity < MAX_QUANTITY) { quantity++; update(); } };
+  container.querySelector(".add").onclick = () => { $("modal").close(); addToCart(index, quantity); };
   update();
 }
 
-/* Product Details section: a row of buttons to pick a perfume */
-const picker = document.getElementById("picker");
-const featuredDetail = document.getElementById("featuredDetail");
-
-picker.innerHTML = PRODUCTS.map(function (product, index) {
-  return `<button type="button" data-pick="${index}">${product.name}</button>`;
-}).join("");
-
-function pickProduct(index) {
-  picker.querySelectorAll("button").forEach(function (button, i) {
-    button.setAttribute("aria-pressed", i === index);
-  });
-  showDetail(featuredDetail, PRODUCTS[index]);
+const picker = $("picker");
+picker.innerHTML = PRODUCTS.map((p, i) => `<button type="button" data-pick="${i}">${p.name}</button>`).join("");
+function pickProduct(i) {
+  picker.querySelectorAll("button").forEach((b, n) => b.setAttribute("aria-pressed", n === i));
+  showDetail($("featuredDetail"), i);
 }
-
-picker.addEventListener("click", function (event) {
-  const button = event.target.closest("[data-pick]");
-  if (button) pickProduct(Number(button.dataset.pick));
+picker.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-pick]");
+  if (b) pickProduct(Number(b.dataset.pick));
 });
-
 pickProduct(0);
 
-/* Popup */
-const modal = document.getElementById("modal");
-
-productGrid.addEventListener("click", function (event) {
-  const button = event.target.closest("[data-view]");
-  if (!button) return;
-
-  showDetail(document.getElementById("modalDetail"), PRODUCTS[button.dataset.view]);
-  modal.showModal(); // the Esc key closes it automatically
-  modal.scrollTop = 0;
-  document.body.classList.add("no-scroll");
+productGrid.addEventListener("click", (e) => {
+  const add = e.target.closest("[data-add]");
+  if (add) return addToCart(add.dataset.add, 1);
+  const view = e.target.closest("[data-view]");
+  if (view) {
+    showDetail($("modalDetail"), Number(view.dataset.view));
+    $("modal").showModal();
+    $("modal").scrollTop = 0;
+  }
 });
 
-document.getElementById("modalClose").addEventListener("click", function () {
-  modal.close();
+// Close buttons and clicking outside any popup
+document.querySelectorAll("dialog").forEach((d) => {
+  d.addEventListener("click", (e) => {
+    if (e.target === d || e.target.closest("[data-close]")) d.close();
+  });
 });
+["cartBtn", "cartBtn2"].forEach((id) => $(id).addEventListener("click", () => $("cartDialog").showModal()));
 
-// Clicking the dark area outside the popup closes it
-modal.addEventListener("click", function (event) {
-  if (event.target === modal) modal.close();
-});
+/* ---------- 3. LOGIN (Supabase) ---------- */
+const supabaseReady = SUPABASE_URL.startsWith("https://") && window.supabase;
+const db = supabaseReady ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+let currentUser = null;
 
-modal.addEventListener("close", function () {
-  document.body.classList.remove("no-scroll");
-});
+function userPhone() { return (currentUser && currentUser.user_metadata && currentUser.user_metadata.phone) || ""; }
 
-/* ---------- 5. NAVIGATION AND BACK TO TOP ---------- */
-
-const header = document.getElementById("header");
-const menuBtn = document.getElementById("menuBtn");
-const navLinks = document.getElementById("navLinks");
-const toTop = document.getElementById("toTop");
-
-function setMenu(open) {
-  navLinks.classList.toggle("open", open);
-  menuBtn.setAttribute("aria-expanded", open);
-  menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+function showUser() {
+  $("phoneBox").hidden = !(currentUser && !userPhone());
+  const label = currentUser ? "Logout" : "Login";
+  $("authBtn").textContent = label;
+  $("authLabel2").textContent = label;
+  renderCart();
 }
 
-menuBtn.addEventListener("click", function () {
-  setMenu(!navLinks.classList.contains("open"));
+async function handleAuthClick() {
+  if (currentUser) { await db.auth.signOut(); return; }
+  $("authMsg").textContent = db ? "" : "Login is not set up yet (Supabase keys missing in script.js).";
+  $("authDialog").showModal();
+}
+["authBtn", "authBtn2"].forEach((id) => $(id).addEventListener("click", handleAuthClick));
+
+$("googleBtn").addEventListener("click", async () => {
+  if (!db) { $("authMsg").textContent = "Login is not set up yet (Supabase keys missing in script.js)."; return; }
+  const { error } = await db.auth.signInWithOAuth({ provider: "google", options: { redirectTo: window.location.origin + window.location.pathname } });
+  if (error) $("authMsg").textContent = error.message;
 });
 
-// Close the mobile menu after choosing a link or pressing Esc
-navLinks.addEventListener("click", function (event) {
-  if (event.target.closest("a")) setMenu(false);
-});
+async function doAuth(isSignup) {
+  if (!db) return;
+  const email = $("authEmail").value.trim(), password = $("authPass").value;
+  if (!email || password.length < 6) { $("authMsg").textContent = "Enter an email and a password of 6+ characters."; return; }
+  $("authMsg").textContent = "Please wait...";
+  const phone = $("authPhone").value.replace(/\D/g, "").slice(-10);
+  if (isSignup && phone.length !== 10) { $("authMsg").textContent = "Enter a valid 10-digit mobile number to create an account."; return; }
+  const { data, error } = isSignup ? await db.auth.signUp({ email, password, options: { data: { phone } } }) : await db.auth.signInWithPassword({ email, password });
+  if (error) { $("authMsg").textContent = error.message; return; }
+  if (isSignup && !data.session) { $("authMsg").textContent = "Account created. Check your email to confirm, then login."; return; }
+  $("authDialog").close();
+}
+$("authForm").addEventListener("submit", (e) => { e.preventDefault(); doAuth(false); });
+$("signupBtn").addEventListener("click", () => doAuth(true));
 
-document.addEventListener("keydown", function (event) {
-  if (event.key === "Escape") setMenu(false);
-});
-
-function onScroll() {
-  header.classList.toggle("scrolled", window.scrollY > 30);
-  toTop.classList.toggle("show", window.scrollY > 500);
+if (db) {
+  db.auth.getSession().then(({ data }) => { currentUser = data.session ? data.session.user : null; showUser(); });
+  db.auth.onAuthStateChange((_event, session) => { currentUser = session ? session.user : null; showUser(); });
 }
 
+/* ---------- 4. CHECKOUT (Razorpay + WhatsApp) ---------- */
+// Saves the order in the Supabase "orders" table so you can see it in your dashboard
+async function saveOrder() {
+  if (!db || !currentUser) return;
+  const items = Object.keys(cart).map((i) => ({ name: PRODUCTS[i].name, qty: cart[i], price: COMMON.price }));
+  const { error } = await db.from("orders").insert({ user_id: currentUser.id, email: currentUser.email, phone: (currentUser.user_metadata || {}).phone || null, items, total: cartTotal() });
+  if (error) console.error("Order not saved:", error.message);
+}
+
+// true = the customer may continue. If login is set up, login is required.
+function checkoutAllowed() {
+  if (!Object.keys(cart).length) return false;
+  if (db && !currentUser) {
+    $("cartDialog").close();
+    $("authMsg").textContent = "Please login to place your order.";
+    $("authDialog").showModal();
+    return false;
+  }
+  if (db && currentUser && !userPhone()) {
+    const p = $("cartPhone").value.replace(/\D/g, "").slice(-10);
+    if (p.length !== 10) { $("cartNote").textContent = "Please enter your 10-digit mobile number first."; return false; }
+    currentUser.user_metadata = Object.assign({}, currentUser.user_metadata, { phone: p });
+    db.auth.updateUser({ data: { phone: p } });
+  }
+  return true;
+}
+
+$("payBtn").addEventListener("click", () => {
+  if (!checkoutAllowed()) return;
+  window.open(RAZORPAY_LINK, "_blank", "noopener");
+  saveOrder();
+});
+
+$("waCartBtn").addEventListener("click", (e) => {
+  if (!checkoutAllowed()) { e.preventDefault(); return; }
+  e.currentTarget.href = waLink(cartMessage());
+  saveOrder();
+});
+
+/* ---------- 5. PAGE BEHAVIOUR ---------- */
+const header = $("header"), toTop = $("toTop");
+function onScroll() { toTop.classList.toggle("show", window.scrollY > 500); }
 window.addEventListener("scroll", onScroll);
+toTop.addEventListener("click", () => window.scrollTo({ top: 0 }));
+$("year").textContent = new Date().getFullYear();
+saveCart();
 onScroll();
-
-toTop.addEventListener("click", function () {
-  window.scrollTo({ top: 0 }); // smooth because of scroll-behavior in style.css
-});
-
-document.getElementById("year").textContent = new Date().getFullYear();

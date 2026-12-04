@@ -3,195 +3,217 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <!-- SEO: shown in the browser tab and in search results -->
   <title>Arabian Snail Perfumes | Golden Series Unisex Perfumes, 30ML</title>
-  <meta name="description" content="Shop six unisex perfumes from the Arabian Snail Golden Series. 30ML bottles at ₹499. Choose your fragrance and order directly on WhatsApp.">
-  <meta name="theme-color" content="#080706">
+  <meta name="description" content="Shop six unisex perfumes from the Arabian Snail Golden Series. 30ML bottles at ₹499. Add to cart and pay online or order on WhatsApp.">
+  <meta name="theme-color" content="#fbf8f1">
   <meta property="og:title" content="Arabian Snail Perfumes | Golden Series">
-  <meta property="og:description" content="Six signature unisex fragrances. 30ML, ₹499. Order on WhatsApp.">
+  <meta property="og:description" content="Six signature unisex fragrances. 30ML, ₹499.">
   <meta property="og:type" content="website">
-
-  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Marcellus&display=swap" rel="stylesheet">
-
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <!-- ===== 1. NAVIGATION BAR ===== -->
-  <header class="header" id="header">
-    <nav class="nav container" aria-label="Main navigation">
-      <a href="#home" class="logo">Arabian Snail<small>Perfumes</small></a>
-
-      <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
-        <span></span><span></span><span></span>
+<header class="header" id="header">
+  <nav class="nav container" aria-label="Main navigation">
+    <a href="#home" class="logo">Arabian Snail<small>Perfumes</small></a>
+    <ul class="nav-links">
+      <li><a href="#home">Home</a></li>
+      <li><a href="#collection">Collection</a></li>
+      <li><a href="#details">Details</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#how">How to Order</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="icon-btn" id="authBtn" type="button">Login</button>
+      <button class="icon-btn" id="cartBtn" type="button" aria-label="Open cart">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7H6M9 20h.01M17 20h.01"/></svg>
+        <span class="badge cart-count">0</span>
       </button>
+    </div>
+  </nav>
+</header>
 
-      <ul class="nav-links" id="navLinks">
-        <li><a href="#home">Home</a></li>
-        <li><a href="#collection">Collection</a></li>
-        <li><a href="#details">Details</a></li>
-        <li><a href="#about">About</a></li>
-        <li><a href="#how">How to Order</a></li>
-        <li><a href="#contact">Contact</a></li>
-      </ul>
-    </nav>
-  </header>
-
-  <main>
-    <!-- ===== 2. HERO ===== -->
-    <section class="hero" id="home">
-      <div class="container hero-grid">
-        <div class="hero-text">
-          <h1>Discover Your Signature Fragrance</h1>
-          <p>Experience the Art of Luxury. Explore six exclusive fragrances designed to express your individuality.</p>
-          <div class="button-row">
-            <a href="#collection" class="btn btn-gold">Explore Collection</a>
-            <a href="#details" class="btn btn-outline">Order Now</a>
-          </div>
-        </div>
-
-        <div class="hero-arches">
-          <figure class="arch arch-side"><img src="images/perfume-2.png" alt="Mt. Fuji perfume bottle"></figure>
-          <figure class="arch arch-main"><img src="images/perfume-6.png" alt="One Horse perfume bottle"></figure>
-          <figure class="arch arch-side"><img src="images/perfume-4.png" alt="SAF perfume bottle"></figure>
+<main>
+  <section class="hero" id="home">
+    <div class="container hero-grid">
+      <div class="hero-text">
+        <h1>Discover Your Signature Fragrance</h1>
+        <p>Experience the Art of Luxury. Explore six exclusive fragrances designed to express your individuality.</p>
+        <div class="button-row">
+          <a href="#collection" class="btn btn-gold">Shop Now</a>
+          <a href="#details" class="btn btn-outline">View Details</a>
         </div>
       </div>
-    </section>
-
-    <!-- ===== 3. PERFUME COLLECTION ===== -->
-    <section class="section" id="collection">
-      <div class="container">
-        <div class="section-head">
-          <h2>Our Exclusive Collection</h2>
-          <p>Six Signature Fragrances. One Timeless Experience.</p>
-        </div>
-        <!-- script.js creates the six product cards inside this box -->
-        <div class="product-grid" id="productGrid"></div>
-        <noscript><p class="center">Please turn on JavaScript to see our perfumes.</p></noscript>
-      </div>
-    </section>
-
-    <!-- ===== 4. PRODUCT DETAILS ===== -->
-    <section class="section section-alt" id="details">
-      <div class="container">
-        <div class="section-head">
-          <h2>Product Details</h2>
-          <p>Choose a perfume, set the quantity and order it on WhatsApp.</p>
-        </div>
-        <div class="picker" id="picker" role="group" aria-label="Choose a perfume"></div>
-        <div class="detail" id="featuredDetail"></div>
-      </div>
-    </section>
-
-    <!-- ===== 5. WHY CHOOSE US ===== -->
-    <section class="section" id="why">
-      <div class="container">
-        <div class="section-head">
-          <h2>Why Choose Us</h2>
-        </div>
-        <div class="features">
-          <article class="feature">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>
-            <h3>Exclusive Golden Series</h3>
-            <p>All six perfumes belong to our signature Golden Series.</p>
-          </article>
-          <article class="feature">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg>
-            <h3>Unisex Fragrances</h3>
-            <p>Made to be worn by anyone who loves a good scent.</p>
-          </article>
-          <article class="feature">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v5H9zM10 8v2H8a2 2 0 00-2 2v9h12v-9a2 2 0 00-2-2h-2V8M9 15h6"/></svg>
-            <h3>Elegant Perfume Collection</h3>
-            <p>Six distinct bottles, each with its own character and artwork.</p>
-          </article>
-          <article class="feature">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1112 20a8 8 0 01-4-1zM8.5 12h7M8.5 9h7M8.5 15h4"/></svg>
-            <h3>Easy WhatsApp Ordering</h3>
-            <p>Your order message is filled in for you. Just review and send.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== 6. ABOUT ===== -->
-    <section class="section section-alt" id="about">
-      <div class="container about">
-        <figure class="arch about-image"><img src="images/perfume-5.png" alt="Silk Valley perfume in a desert sunset setting" loading="lazy"></figure>
-        <div>
-          <h2>The Art of Arabian Snail</h2>
-          <p class="lead">Arabian Snail Perfumes brings you an exclusive collection of elegant fragrances for those who appreciate style, individuality and timeless luxury.</p>
-          <a href="#collection" class="btn btn-outline">Explore Collection</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== 7. HOW TO ORDER ===== -->
-    <section class="section" id="how">
-      <div class="container">
-        <div class="section-head">
-          <h2>How to Order</h2>
-          <p>Your order is placed only after you send the WhatsApp message.</p>
-        </div>
-        <ol class="steps">
-          <li><h3>Explore</h3><p>Explore six signature perfumes.</p></li>
-          <li><h3>Select</h3><p>Select your favourite fragrance.</p></li>
-          <li><h3>Order</h3><p>Order directly through WhatsApp.</p></li>
-        </ol>
-      </div>
-    </section>
-
-    <!-- ===== 8. CONTACT ===== -->
-    <section class="section contact" id="contact">
-      <div class="container center">
-        <h2>Arabian Snail Perfumes</h2>
-        <p>Questions about a fragrance or delivery? Message us on WhatsApp Business.</p>
-        <p class="phone">+91 80199 35683</p>
-        <a class="btn btn-gold js-contact" href="https://wa.me/918019935683" target="_blank" rel="noopener">Contact Us on WhatsApp</a>
-      </div>
-    </section>
-  </main>
-
-  <!-- ===== 9. FOOTER ===== -->
-  <footer class="footer">
-    <div class="container footer-grid">
-      <div>
-        <p class="logo">Arabian Snail<small>Perfumes</small></p>
-        <p>Golden Series unisex perfumes.</p>
-      </div>
-      <nav aria-label="Footer navigation">
-        <h3>Quick Links</h3>
-        <a href="#home">Home</a>
-        <a href="#collection">Collection</a>
-        <a href="#details">Product Details</a>
-        <a href="#about">About</a>
-        <a href="#how">How to Order</a>
-        <a href="#contact">Contact</a>
-      </nav>
-      <div>
-        <h3>WhatsApp Business</h3>
-        <a class="js-contact" href="https://wa.me/918019935683" target="_blank" rel="noopener">+91 80199 35683</a>
+      <div class="hero-arches">
+        <figure class="arch arch-side"><img src="images/perfume-2.png" alt="SAF perfume bottle"></figure>
+        <figure class="arch arch-main"><img src="images/perfume-6.png" alt="SILK VALLEY perfume bottle"></figure>
+        <figure class="arch arch-side"><img src="images/perfume-1.png" alt="JUM perfume bottle"></figure>
       </div>
     </div>
-    <p class="copyright">&copy; <span id="year">2026</span> Arabian Snail Perfumes. All rights reserved.</p>
-  </footer>
+  </section>
 
-  <!-- ===== PRODUCT DETAIL POPUP ===== -->
-  <dialog class="modal" id="modal" aria-label="Product details">
-    <button class="modal-close" id="modalClose" type="button" aria-label="Close">&times;</button>
-    <div class="detail" id="modalDetail"></div>
-  </dialog>
+  <section class="section" id="collection">
+    <div class="container">
+      <div class="section-head">
+        <h2>Our Exclusive Collection</h2>
+        <p>Six Signature Fragrances. One Timeless Experience.</p>
+      </div>
+      <div class="product-grid" id="productGrid"></div>
+      <noscript><p class="center">Please turn on JavaScript to see our perfumes.</p></noscript>
+    </div>
+  </section>
 
-  <!-- ===== FLOATING BUTTONS ===== -->
-  <button class="to-top" id="toTop" type="button" aria-label="Back to top">&uarr;</button>
-  <a class="float-wa js-contact" href="https://wa.me/918019935683" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5l1.4-4.6a8.6 8.6 0 113.2 3.2z"/><path d="M9 8.2c-.9.6-.9 2.2.5 4s3.400 3.600 5.100 3.500c.8-.1 1.500-.8 1.500-1.500l-2.1-1-1 1c-1.4-.6-2.600-1.800-3.200-3.100l.9-1-.9-2.100z"/></svg>
-  </a>
+  <section class="section section-alt" id="details">
+    <div class="container">
+      <div class="section-head">
+        <h2>Product Details</h2>
+        <p>Choose a perfume, set the quantity and add it to your cart.</p>
+      </div>
+      <div class="picker" id="picker" role="group" aria-label="Choose a perfume"></div>
+      <div class="detail" id="featuredDetail"></div>
+    </div>
+  </section>
 
-  <script src="script.js"></script>
+  <section class="section" id="why">
+    <div class="container">
+      <div class="section-head"><h2>Why Choose Us</h2></div>
+      <div class="features">
+        <article class="feature">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>
+          <h3>Exclusive Golden Series</h3>
+          <p>All six perfumes belong to our signature Golden Series.</p>
+        </article>
+        <article class="feature">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg>
+          <h3>Unisex Fragrances</h3>
+          <p>Made to be worn by anyone who loves a good scent.</p>
+        </article>
+        <article class="feature">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v5H9zM10 8v2H8a2 2 0 00-2 2v9h12v-9a2 2 0 00-2-2h-2V8M9 15h6"/></svg>
+          <h3>Elegant Collection</h3>
+          <p>Six distinct bottles, each with its own character and artwork.</p>
+        </article>
+        <article class="feature">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7H6"/></svg>
+          <h3>Easy Cart &amp; Payment</h3>
+          <p>Add to cart, pay securely with Razorpay or order on WhatsApp.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="about">
+    <div class="container about">
+      <figure class="arch about-image"><img src="images/perfume-5.png" alt="SILENT VIBE perfume" loading="lazy"></figure>
+      <div>
+        <h2>The Art of Arabian Snail</h2>
+        <p class="lead">Arabian Snail Perfumes brings you an exclusive collection of elegant fragrances for those who appreciate style, individuality and timeless luxury.</p>
+        <a href="#collection" class="btn btn-outline">Explore Collection</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <div class="container">
+      <div class="section-head">
+        <h2>How to Order</h2>
+        <p>Login, fill your cart, then pay online or send your order on WhatsApp.</p>
+      </div>
+      <ol class="steps">
+        <li><h3>Explore</h3><p>Explore six signature perfumes.</p></li>
+        <li><h3>Add to Cart</h3><p>Pick your favourites and quantity.</p></li>
+        <li><h3>Pay &amp; Order</h3><p>Pay with Razorpay and share your order on WhatsApp.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section contact" id="contact">
+    <div class="container center">
+      <h2>Arabian Snail Perfumes</h2>
+      <p>Questions about a fragrance or delivery? Message us on WhatsApp Business.</p>
+      <p class="phone">+91 80199 35683</p>
+      <div class="button-row center-row">
+        <a class="btn btn-gold js-contact" href="https://wa.me/918019935683" target="_blank" rel="noopener">WhatsApp Us</a>
+        <a class="btn btn-outline" href="https://www.instagram.com/_arabiansnail" target="_blank" rel="noopener">Instagram @_arabiansnail</a>
+      </div>
+      <address class="address">1-1-401/1/1, Sirish Enclave, New Bakaram, Gandhi Nagar, Kavadiguda, Musheerabad Mandal, Hyderabad, Telangana - 500080</address>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container footer-grid">
+    <div>
+      <p class="logo">Arabian Snail<small>Perfumes</small></p>
+      <p>Golden Series unisex perfumes.</p>
+      <address>1-1-401/1/1, Sirish Enclave, New Bakaram, Gandhi Nagar, Kavadiguda, Musheerabad Mandal, Hyderabad, Telangana - 500080</address>
+    </div>
+    <nav aria-label="Footer navigation">
+      <h3>Quick Links</h3>
+      <a href="#home">Home</a>
+      <a href="#collection">Collection</a>
+      <a href="#details">Product Details</a>
+      <a href="#about">About</a>
+      <a href="#how">How to Order</a>
+    </nav>
+    <div>
+      <h3>Connect</h3>
+      <a class="js-contact" href="https://wa.me/918019935683" target="_blank" rel="noopener">WhatsApp +91 80199 35683</a>
+      <a href="https://www.instagram.com/_arabiansnail" target="_blank" rel="noopener">Instagram @_arabiansnail</a>
+    </div>
+  </div>
+  <p class="copyright">&copy; <span id="year">2026</span> Arabian Snail Perfumes. All rights reserved.</p>
+</footer>
+
+<!-- Mobile bottom bar (like shopping apps) -->
+<nav class="bottom-nav" aria-label="Quick navigation">
+  <a href="#home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>Home</a>
+  <a href="#collection"><svg viewBox="0 0 24 24"><path d="M9 3h6v5H9zM10 8v2H8a2 2 0 00-2 2v9h12v-9a2 2 0 00-2-2h-2V8"/></svg>Shop</a>
+  <button type="button" id="cartBtn2"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h10.2L20 7H6"/></svg>Cart<span class="badge cart-count">0</span></button>
+  <button type="button" id="authBtn2"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span id="authLabel2">Login</span></button>
+</nav>
+
+<dialog class="modal" id="modal" aria-label="Product details">
+  <button class="modal-close" data-close type="button" aria-label="Close">&times;</button>
+  <div class="detail" id="modalDetail"></div>
+</dialog>
+
+<dialog class="modal drawer" id="cartDialog" aria-label="Your cart">
+  <button class="modal-close" data-close type="button" aria-label="Close">&times;</button>
+  <h3>Your Cart</h3>
+  <div id="cartItems"></div>
+  <div class="row total-row"><span>Total</span><strong class="total" id="cartTotal">₹0</strong></div>
+  <div class="auth-form" id="phoneBox" hidden><label>Mobile number (for delivery updates)<input type="tel" id="cartPhone" inputmode="numeric" placeholder="10-digit mobile number" autocomplete="tel"></label></div>
+  <button class="btn btn-gold order" id="payBtn" type="button">Pay with Razorpay</button>
+  <a class="btn btn-outline order" id="waCartBtn" target="_blank" rel="noopener">Send Order on WhatsApp</a>
+  <p class="note" id="cartNote">Pay the total shown, then send the order on WhatsApp so we can confirm delivery details.</p>
+</dialog>
+
+<dialog class="modal drawer" id="authDialog" aria-label="Login">
+  <button class="modal-close" data-close type="button" aria-label="Close">&times;</button>
+  <h3>Login / Sign up</h3>
+  <button class="btn btn-outline order" type="button" id="googleBtn">Continue with Google</button>
+  <p class="note">or use email</p>
+  <form id="authForm" class="auth-form">
+    <label>Email<input type="email" id="authEmail" required autocomplete="email"></label>
+    <label>Password (min 6 characters)<input type="password" id="authPass" required minlength="6" autocomplete="current-password"></label>
+    <label>Mobile number (needed only to create an account)<input type="tel" id="authPhone" inputmode="numeric" placeholder="10-digit mobile number" autocomplete="tel"></label>
+    <button class="btn btn-gold" type="submit">Login</button>
+    <button class="btn btn-outline" type="button" id="signupBtn">Create account</button>
+  </form>
+  <p class="note" id="authMsg"></p>
+</dialog>
+
+<button class="to-top" id="toTop" type="button" aria-label="Back to top">&uarr;</button>
+<a class="float-wa js-contact" href="https://wa.me/918019935683" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5l1.4-4.6a8.6 8.6 0 113.2 3.2z"/><path d="M9 8.2c-.9.6-.9 2.2.5 4s3.4 3.6 5.1 3.5c.8-.1 1.5-.8 1.5-1.5l-2.1-1-1 1c-1.4-.6-2.6-1.8-3.2-3.1l.9-1-.9-2.100z"/></svg>
+</a>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="script.js"></script>
 </body>
 </html>
