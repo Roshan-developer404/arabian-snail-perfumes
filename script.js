@@ -51,7 +51,7 @@ const cartTotal = () => Object.values(cart).reduce((a, b) => a + b, 0) * COMMON.
 
 function cartMessage() {
   const lines = Object.keys(cart).map((i) => `${PRODUCTS[i].name} x ${cart[i]} = ${formatPrice(cart[i] * COMMON.price)}`);
-  return `Hello Arabian Snail Perfumes!\n\nMy order (30ML, ${formatPrice(COMMON.price)} each):\n${lines.join("\n")}\n\nTotal: ${formatPrice(cartTotal())}\n${currentUser ? "Account: " + currentUser.email + ((currentUser.user_metadata || {}).phone ? "\nPhone: " + currentUser.user_metadata.phone : "") + "\n" : ""}\nI am paying via Razorpay. Please confirm delivery details.\n\nThank you!`;
+  return `Hello Arabian Snail Perfumes!\n\nMy order (30ML, ${formatPrice(COMMON.price)} each):\n${lines.join("\n")}\n\nTotal: ${formatPrice(cartTotal())}\n${currentUser ? "Account: " + (currentUser.email || "") + (userPhone() ? "\nPhone: " + userPhone() : "") + "\n" : ""}\nI am paying via Razorpay. Please confirm delivery details.\n\nThank you!`;
 }
 
 function renderCart() {
@@ -170,7 +170,9 @@ const supabaseReady = SUPABASE_URL.startsWith("https://") && window.supabase;
 const db = supabaseReady ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 let currentUser = null;
 
-function userPhone() { return (currentUser && currentUser.user_metadata && currentUser.user_metadata.phone) || ""; }
+function userPhone() {
+  return (currentUser && (currentUser.phone || (currentUser.user_metadata && currentUser.user_metadata.phone))) || "";
+}
 
 function showUser() {
   $("phoneBox").hidden = !(currentUser && !userPhone());
@@ -182,31 +184,94 @@ function showUser() {
 
 async function handleAuthClick() {
   if (currentUser) { await db.auth.signOut(); return; }
-  $("authMsg").textContent = db ? "" : "Login is not set up yet (Supabase keys missing in script.js).";
+  $("authMsg").textContent = db ? "" : "Login is not set up yet. Please check the Supabase configuration.";
+  setEmailSignupMode(false);
+  setAuthMethod("email");
   $("authDialog").showModal();
 }
 ["authBtn", "authBtn2"].forEach((id) => $(id).addEventListener("click", handleAuthClick));
 
+function setAuthMessage(message) {
+  $("authMsg").textContent = message;
+}
+
+let emailSignupMode = false;
+
+function setEmailSignupMode(isSignup) {
+  emailSignupMode = isSignup;
+  $("emailSubmitBtn").textContent = isSignup ? "Create account" : "Continue with email";
+  $("signupBtn").textContent = isSignup ? "Already registered? Sign in" : "New here? Create an account";
+  $("authTitle").textContent = isSignup ? "Create your account" : "Welcome back";
+}
+
+function setAuthMethod(method) {
+  document.querySelectorAll("[data-auth-method]").forEach((button) => {
+    const active = button.dataset.authMethod === method;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+  $("emailAuthPanel").hidden = method !== "email";
+  $("phoneAuthPanel").hidden = method !== "phone";
+  setAuthMessage("");
+}
+
+document.querySelectorAll("[data-auth-method]").forEach((button) => {
+  button.addEventListener("click", () => setAuthMethod(button.dataset.authMethod));
+});
+
 $("googleBtn").addEventListener("click", async () => {
-  if (!db) { $("authMsg").textContent = "Login is not set up yet (Supabase keys missing in script.js)."; return; }
+  if (!db) { setAuthMessage("Login is not set up yet. Please check the Supabase configuration."); return; }
   const { error } = await db.auth.signInWithOAuth({ provider: "google", options: { redirectTo: window.location.origin + window.location.pathname } });
-  if (error) $("authMsg").textContent = error.message;
+  if (error) setAuthMessage(error.message);
 });
 
 async function doAuth(isSignup) {
-  if (!db) return;
+  if (!db) { setAuthMessage("Login is not set up yet. Please check the Supabase configuration."); return; }
   const email = $("authEmail").value.trim(), password = $("authPass").value;
-  if (!email || password.length < 6) { $("authMsg").textContent = "Enter an email and a password of 6+ characters."; return; }
-  $("authMsg").textContent = "Please wait...";
-  const phone = $("authPhone").value.replace(/\D/g, "").slice(-10);
-  if (isSignup && phone.length !== 10) { $("authMsg").textContent = "Enter a valid 10-digit mobile number to create an account."; return; }
-  const { data, error } = isSignup ? await db.auth.signUp({ email, password, options: { data: { phone } } }) : await db.auth.signInWithPassword({ email, password });
-  if (error) { $("authMsg").textContent = error.message; return; }
-  if (isSignup && !data.session) { $("authMsg").textContent = "Account created. Check your email to confirm, then login."; return; }
+  if (!email || password.length < 6) { setAuthMessage("Enter an email and a password of at least 6 characters."); return; }
+  setAuthMessage(isSignup ? "Creating your account..." : "Signing in...");
+  const { data, error } = isSignup
+    ? await db.auth.signUp({ email, password })
+    : await db.auth.signInWithPassword({ email, password });
+  if (error) { setAuthMessage(error.message); return; }
+  if (isSignup && !data.session) { setAuthMessage("Account created. Check your email to confirm, then sign in."); return; }
   $("authDialog").close();
 }
-$("authForm").addEventListener("submit", (e) => { e.preventDefault(); doAuth(false); });
-$("signupBtn").addEventListener("click", () => doAuth(true));
+$("authForm").addEventListener("submit", (e) => { e.preventDefault(); doAuth(emailSignupMode); });
+$("signupBtn").addEventListener("click", () => setEmailSignupMode(!emailSignupMode));
+
+function normalizePhone(raw) {
+  const digits = raw.replace(/\D/g, "");
+  if (digits.length === 10) return "+91" + digits;
+  if (digits.length === 12 && digits.startsWith("91")) return "+" + digits;
+  if (raw.trim().startsWith("+") && digits.length >= 8 && digits.length <= 15) return "+" + digits;
+  return "";
+}
+
+$("phoneAuthForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!db) { setAuthMessage("Login is not set up yet. Please check the Supabase configuration."); return; }
+  const phone = normalizePhone($("authPhone").value);
+  if (!phone) { setAuthMessage("Enter a valid number, including its country code."); return; }
+  setAuthMessage("Sending verification code...");
+  const { error } = await db.auth.signInWithOtp({ phone });
+  if (error) { setAuthMessage(error.message); return; }
+  $("otpLabel").hidden = false;
+  $("verifyOtpBtn").hidden = false;
+  $("sendOtpBtn").textContent = "Resend verification code";
+  setAuthMessage("Code sent. Check your phone.");
+});
+
+$("verifyOtpBtn").addEventListener("click", async () => {
+  if (!db) { setAuthMessage("Login is not set up yet. Please check the Supabase configuration."); return; }
+  const phone = normalizePhone($("authPhone").value);
+  const token = $("authOtp").value.trim();
+  if (!phone || !/^\d{6}$/.test(token)) { setAuthMessage("Enter the 6-digit code sent to your phone."); return; }
+  setAuthMessage("Verifying code...");
+  const { error } = await db.auth.verifyOtp({ phone, token, type: "sms" });
+  if (error) { setAuthMessage(error.message); return; }
+  $("authDialog").close();
+});
 
 if (db) {
   db.auth.getSession().then(({ data }) => { currentUser = data.session ? data.session.user : null; showUser(); });
@@ -218,7 +283,7 @@ if (db) {
 async function saveOrder() {
   if (!db || !currentUser) return;
   const items = Object.keys(cart).map((i) => ({ name: PRODUCTS[i].name, qty: cart[i], price: COMMON.price }));
-  const { error } = await db.from("orders").insert({ user_id: currentUser.id, email: currentUser.email, phone: (currentUser.user_metadata || {}).phone || null, items, total: cartTotal() });
+  const { error } = await db.from("orders").insert({ user_id: currentUser.id, email: currentUser.email, phone: userPhone() || null, items, total: cartTotal() });
   if (error) console.error("Order not saved:", error.message);
 }
 

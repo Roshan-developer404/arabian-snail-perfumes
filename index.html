@@ -193,19 +193,36 @@
   <p class="note" id="cartNote">Pay the total shown, then send the order on WhatsApp so we can confirm delivery details.</p>
 </dialog>
 
-<dialog class="modal drawer" id="authDialog" aria-label="Login">
+<dialog class="modal drawer auth-dialog" id="authDialog" aria-label="Sign in or create an account">
   <button class="modal-close" data-close type="button" aria-label="Close">&times;</button>
-  <h3>Login / Sign up</h3>
-  <button class="btn btn-outline order" type="button" id="googleBtn">Continue with Google</button>
-  <p class="note">or use email</p>
-  <form id="authForm" class="auth-form">
-    <label>Email<input type="email" id="authEmail" required autocomplete="email"></label>
-    <label>Password (min 6 characters)<input type="password" id="authPass" required minlength="6" autocomplete="current-password"></label>
-    <label>Mobile number (needed only to create an account)<input type="tel" id="authPhone" inputmode="numeric" placeholder="10-digit mobile number" autocomplete="tel"></label>
-    <button class="btn btn-gold" type="submit">Login</button>
-    <button class="btn btn-outline" type="button" id="signupBtn">Create account</button>
-  </form>
-  <p class="note" id="authMsg"></p>
+  <div class="auth-header">
+    <p class="auth-kicker">Arabian Snail Perfumes</p>
+    <h3 id="authTitle">Welcome back</h3>
+    <p>Sign in or create an account to continue.</p>
+  </div>
+  <button class="btn btn-outline order google-btn" type="button" id="googleBtn">Continue with Google</button>
+  <div class="auth-divider"><span>or continue with</span></div>
+  <div class="auth-methods" role="group" aria-label="Choose sign-in method">
+    <button class="auth-method active" type="button" aria-pressed="true" aria-controls="emailAuthPanel" data-auth-method="email">Email</button>
+    <button class="auth-method" type="button" aria-pressed="false" aria-controls="phoneAuthPanel" data-auth-method="phone">Mobile</button>
+  </div>
+  <section id="emailAuthPanel" aria-label="Email sign-in">
+    <form id="authForm" class="auth-form">
+      <label>Email address<input type="email" id="authEmail" required autocomplete="email" placeholder="you@example.com"></label>
+      <label>Password<input type="password" id="authPass" required minlength="6" autocomplete="current-password" placeholder="At least 6 characters"></label>
+      <button class="btn btn-gold" id="emailSubmitBtn" type="submit">Continue with email</button>
+      <button class="auth-switch" id="signupBtn" type="button">New here? Create an account</button>
+    </form>
+  </section>
+  <section id="phoneAuthPanel" aria-label="Mobile sign-in" hidden>
+    <form id="phoneAuthForm" class="auth-form">
+      <label>Mobile number<input type="tel" id="authPhone" required inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210"></label>
+      <button class="btn btn-gold" id="sendOtpBtn" type="submit">Send verification code</button>
+      <label id="otpLabel" hidden>Verification code<input type="text" id="authOtp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="6-digit code"></label>
+      <button class="btn btn-outline" id="verifyOtpBtn" type="button" hidden>Verify and continue</button>
+    </form>
+  </section>
+  <p class="note auth-message" id="authMsg" role="status" aria-live="polite"></p>
 </dialog>
 
 <button class="to-top" id="toTop" type="button" aria-label="Back to top">&uarr;</button>
