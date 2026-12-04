@@ -193,6 +193,20 @@
   <p class="note" id="cartNote">Pay the total shown, then send the order on WhatsApp so we can confirm delivery details.</p>
 </dialog>
 
+<dialog class="modal drawer address-dialog" id="addressDialog" aria-labelledby="addressTitle">
+  <button class="modal-close" data-close type="button" aria-label="Close">&times;</button>
+  <h3 id="addressTitle">Delivery address</h3>
+  <p class="address-intro">Where should we deliver your order?</p>
+  <form id="deliveryAddressForm" class="auth-form">
+    <label>Full delivery address
+      <textarea id="deliveryAddress" rows="4" maxlength="500" required autocomplete="street-address" placeholder="House number, street, area, city, state and PIN code"></textarea>
+    </label>
+    <p class="note" id="addressMsg" role="status" aria-live="polite"></p>
+    <button class="btn btn-gold" type="submit">Continue to WhatsApp</button>
+    <button class="btn btn-outline" data-close type="button">Cancel</button>
+  </form>
+</dialog>
+
 <dialog class="modal drawer auth-dialog" id="authDialog" aria-label="Sign in or create an account">
   <button class="modal-close" data-close type="button" aria-label="Close">&times;</button>
   <div class="auth-header">

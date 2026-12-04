@@ -101,7 +101,7 @@ productGrid.innerHTML = PRODUCTS.map((p, i) => `
       <p class="meta"><span>${COMMON.volume}</span><span>${COMMON.category}</span></p>
       <button class="btn btn-gold" type="button" data-add="${i}">Add to Cart</button>
       <button class="btn btn-outline" type="button" data-view="${i}">View Details</button>
-      <a class="btn btn-outline whatsapp-order" href="${waLink(singleItemMessage(i))}" target="_blank" rel="noopener">Order on WhatsApp</a>
+      <a class="btn btn-outline whatsapp-order" data-order-whatsapp="${i}" href="${waLink(singleItemMessage(i))}" target="_blank" rel="noopener">Order on WhatsApp</a>
     </div>
   </article>`).join("");
 
@@ -155,6 +155,12 @@ picker.addEventListener("click", (e) => {
 pickProduct(0);
 
 productGrid.addEventListener("click", (e) => {
+  const whatsappOrder = e.target.closest("[data-order-whatsapp]");
+  if (whatsappOrder) {
+    e.preventDefault();
+    requestWhatsAppOrder(singleItemMessage(Number(whatsappOrder.dataset.orderWhatsapp)));
+    return;
+  }
   const add = e.target.closest("[data-add]");
   if (add) return addToCart(add.dataset.add, 1);
   const view = e.target.closest("[data-view]");
@@ -313,6 +319,35 @@ function checkoutAllowed(requireLogin = true) {
   return true;
 }
 
+let pendingWhatsAppMessage = "";
+let savePendingWhatsAppOrder = false;
+
+function requestWhatsAppOrder(message, saveOrderAfter = false) {
+  pendingWhatsAppMessage = message;
+  savePendingWhatsAppOrder = saveOrderAfter;
+  $("deliveryAddress").value = "";
+  $("addressMsg").textContent = "";
+  $("addressDialog").showModal();
+  $("deliveryAddress").focus();
+}
+
+$("deliveryAddressForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const address = $("deliveryAddress").value.trim();
+  if (!address) {
+    $("addressMsg").textContent = "Please enter your delivery address.";
+    $("deliveryAddress").focus();
+    return;
+  }
+  const message = `${pendingWhatsAppMessage}\n\nDelivery address:\n${address}`;
+  const shouldSaveOrder = savePendingWhatsAppOrder;
+  $("addressDialog").close();
+  pendingWhatsAppMessage = "";
+  savePendingWhatsAppOrder = false;
+  window.open(waLink(message), "_blank", "noopener,noreferrer");
+  if (shouldSaveOrder) saveOrder();
+});
+
 $("payBtn").addEventListener("click", () => {
   if (!checkoutAllowed()) return;
   window.open(RAZORPAY_LINK, "_blank", "noopener");
@@ -320,9 +355,9 @@ $("payBtn").addEventListener("click", () => {
 });
 
 $("waCartBtn").addEventListener("click", (e) => {
+  e.preventDefault();
   if (!checkoutAllowed(false)) { e.preventDefault(); return; }
-  e.currentTarget.href = waLink(cartMessage());
-  saveOrder();
+  requestWhatsAppOrder(cartMessage(), true);
 });
 
 /* ---------- 5. PAGE BEHAVIOUR ---------- */
