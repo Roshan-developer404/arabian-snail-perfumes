@@ -10,6 +10,7 @@ const RAZORPAY_LINK = "https://razorpay.me/@izaan6118";
 const SUPABASE_URL = "https://hcsbnhixaxowexxpzolh.supabase.co";        // e.g. https://abcd1234.supabase.co
 const SUPABASE_ANON_KEY = "sb_publishable_B4RC12Rq6Th6ssjrCj6FAQ_FYdsvfhA";
 const MAX_QUANTITY = 99;
+const PUBLIC_ASSET_BASE = "https://raw.githubusercontent.com/Roshan-developer404/arabian-snail-perfumes/main/";
 
 const COMMON = { price: 499, volume: "30ML", category: "Unisex", collection: "Golden Series" };
 const PRODUCTS = [
@@ -24,6 +25,12 @@ const PRODUCTS = [
 const $ = (id) => document.getElementById(id);
 const formatPrice = (n) => "₹" + n.toLocaleString("en-IN");
 const waLink = (msg) => "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(msg);
+const productImageUrl = (index) => new URL(PRODUCTS[index].image, PUBLIC_ASSET_BASE).href;
+
+function singleItemMessage(index) {
+  const product = PRODUCTS[index];
+  return `Hello Arabian Snail Perfumes!\n\nI would like to order:\n${product.name} x 1 = ${formatPrice(COMMON.price)}\nImage: ${productImageUrl(index)}\n\nPlease confirm payment and delivery details.\n\nThank you!`;
+}
 
 document.querySelectorAll(".js-contact").forEach((a) => {
   a.href = waLink("Hello Arabian Snail Perfumes! I have a question about your perfumes.");
@@ -50,8 +57,8 @@ function addToCart(index, qty) {
 const cartTotal = () => Object.values(cart).reduce((a, b) => a + b, 0) * COMMON.price;
 
 function cartMessage() {
-  const lines = Object.keys(cart).map((i) => `${PRODUCTS[i].name} x ${cart[i]} = ${formatPrice(cart[i] * COMMON.price)}`);
-  return `Hello Arabian Snail Perfumes!\n\nMy order (30ML, ${formatPrice(COMMON.price)} each):\n${lines.join("\n")}\n\nTotal: ${formatPrice(cartTotal())}\n${currentUser ? "Account: " + (currentUser.email || "") + (userPhone() ? "\nPhone: " + userPhone() : "") + "\n" : ""}\nI am paying via Razorpay. Please confirm delivery details.\n\nThank you!`;
+  const lines = Object.keys(cart).map((i) => `${PRODUCTS[i].name} x ${cart[i]} = ${formatPrice(cart[i] * COMMON.price)}\nImage: ${productImageUrl(Number(i))}`);
+  return `Hello Arabian Snail Perfumes!\n\nMy order (30ML, ${formatPrice(COMMON.price)} each):\n${lines.join("\n\n")}\n\nTotal: ${formatPrice(cartTotal())}\n${currentUser ? "Account: " + (currentUser.email || "") + (userPhone() ? "\nPhone: " + userPhone() : "") + "\n" : ""}\nPlease confirm payment and delivery details.\n\nThank you!`;
 }
 
 function renderCart() {
@@ -94,6 +101,7 @@ productGrid.innerHTML = PRODUCTS.map((p, i) => `
       <p class="meta"><span>${COMMON.volume}</span><span>${COMMON.category}</span></p>
       <button class="btn btn-gold" type="button" data-add="${i}">Add to Cart</button>
       <button class="btn btn-outline" type="button" data-view="${i}">View Details</button>
+      <a class="btn btn-outline whatsapp-order" href="${waLink(singleItemMessage(i))}" target="_blank" rel="noopener">Order on WhatsApp</a>
     </div>
   </article>`).join("");
 
@@ -287,16 +295,16 @@ async function saveOrder() {
   if (error) console.error("Order not saved:", error.message);
 }
 
-// true = the customer may continue. If login is set up, login is required.
-function checkoutAllowed() {
+// Login is only required for payment checkout, not WhatsApp orders.
+function checkoutAllowed(requireLogin = true) {
   if (!Object.keys(cart).length) return false;
-  if (db && !currentUser) {
+  if (requireLogin && db && !currentUser) {
     $("cartDialog").close();
     $("authMsg").textContent = "Please login to place your order.";
     $("authDialog").showModal();
     return false;
   }
-  if (db && currentUser && !userPhone()) {
+  if (requireLogin && db && currentUser && !userPhone()) {
     const p = $("cartPhone").value.replace(/\D/g, "").slice(-10);
     if (p.length !== 10) { $("cartNote").textContent = "Please enter your 10-digit mobile number first."; return false; }
     currentUser.user_metadata = Object.assign({}, currentUser.user_metadata, { phone: p });
@@ -312,7 +320,7 @@ $("payBtn").addEventListener("click", () => {
 });
 
 $("waCartBtn").addEventListener("click", (e) => {
-  if (!checkoutAllowed()) { e.preventDefault(); return; }
+  if (!checkoutAllowed(false)) { e.preventDefault(); return; }
   e.currentTarget.href = waLink(cartMessage());
   saveOrder();
 });

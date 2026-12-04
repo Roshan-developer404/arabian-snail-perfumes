@@ -80,6 +80,8 @@ h2 { font-size: clamp(1.6rem, 4vw, 2.8rem); text-transform: uppercase; letter-sp
 .price { font-size: 1.4rem; font-weight: 500; color: var(--gold-dark); }
 .meta { display: flex; justify-content: center; gap: 8px; }
 .meta span { padding: 0 12px; border: 1px solid var(--line); border-radius: 20px; font-size: 0.82rem; color: var(--muted); }
+.whatsapp-order { border-color: #8ebca0; color: #176b3a; }
+.whatsapp-order:hover { border-color: #25d366; background: #25d366; color: #fff; }
 
 /* Details */
 .picker { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 32px; }
